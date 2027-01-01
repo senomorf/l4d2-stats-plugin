@@ -2,7 +2,6 @@ import db from '@/db/pool.ts'
 import cache from '@/db/cache.ts'
 import type { RowDataPacket } from 'mysql2';
 import { getMapsWithPlayCount, type MapCountEntry } from './Map.ts';
-import assert from 'assert';
 
 export interface Summary {
     /** The total number of sessions (one per player per game) played */
@@ -32,16 +31,16 @@ export async function getTotals(): Promise<Summary> {
 
 /**
  * Get the most played and least played official maps
- * @returns [ least map, most map ]
+ * @returns [ least map, most map ], or null while no official map has a game
  */
-export async function getBestWorstOfficialMap(): Promise<[MapCountEntry, MapCountEntry]> {
+export async function getBestWorstOfficialMap(): Promise<[MapCountEntry, MapCountEntry] | null> {
     const cacheObj = await cache.get("gameSummary.getBestWorstOfficialMap")
     if(cacheObj) return cacheObj
 
     const sortedMaps = (await getMapsWithPlayCount(true))
         .sort((a, b) => a.count - b.count)
 
-    assert(sortedMaps.length > 0)
+    if(sortedMaps.length === 0) return null
 
     const topMap = sortedMaps.at(-1)!
     const btmMap = sortedMaps.at(0)!
