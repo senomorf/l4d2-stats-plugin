@@ -10,11 +10,12 @@ import CountUp from "@/components/CountUp.astro";
 import { Picture } from "astro:assets";
 import { getMapPoster } from "@/utils/index.ts";
 
-const [totals, averages, [worstMap, bestMap]] = await Promise.all([
+const [totals, averages, officialMaps] = await Promise.all([
     GameSummary.getSummaryTotals(),  
     GameSummary.getSummaryAverages(),
     GameSummary.getBestWorstOfficialMap()
 ])
+const [worstMap, bestMap] = officialMaps ?? []
 
 if(import.meta.env.PROD) Astro.response.headers.set('Cache-Control', 'public, max-age=3600');
 ---
@@ -91,6 +92,7 @@ if(import.meta.env.PROD) Astro.response.headers.set('Cache-Control', 'public, ma
             </div>
         </nav>
         <SummaryExtra values={averages} />
+        {worstMap && bestMap && <>
         <hr>
         <div class="columns has-text-centered">
             <div class="column">
@@ -108,5 +110,6 @@ if(import.meta.env.PROD) Astro.response.headers.set('Cache-Control', 'public, ma
                 <p class="is-family-sans-serif is-size-4">{worstMap.name}</p>
             </div>
         </div>
+        </>}
 	</div>
 </Layout>
